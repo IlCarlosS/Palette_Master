@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Palette Master</title>
+    <link rel="icon" type="image/x-icon" href="icon/favicon.ico">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos base*/
+        .color-box {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.2s;
+        }
+        .color-box:hover {
+            transform: translateY(-2px);
+        }
+        .modal-content {
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen p-8 text-gray-800">
+
+    <header class="mb-10 flex justify-between items-center border-b pb-4">
+        <div class="flex items-center space-x-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="text-indigo-600" width="75" height="75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-palette"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25" /><path d="M8.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M12.5 7.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M16.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg>
+            <h1 class="text-5xl font-light text-gray-1200">Palette Master</h1>
+        </div>
+        <button id="help-btn" class="text-indigo-600 hover:text-indigo-800 transition duration-150">
+            <svg class="w-75 h-75" xmlns="http://www.w3.org/2000/svg" width="75" height="75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-help"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M12 17l0 .01" /><path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4" /></svg>
+        </button>
+    </header>
+
+    <main class="flex flex-col lg:grid lg:grid-cols-3 gap-8 lg:gap-12 p-4 sm:p-8">
+        
+        <section class="w-full lg:col-span-1">
+            <div id="dropzone" class="relative border-2 border-dashed border-indigo-300 bg-white p-6 rounded-lg shadow-inner flex flex-col items-center justify-center h-80 hover:border-indigo-500 transition duration-200 cursor-pointer overflow-hidden">
+                <input type="file" id="image-upload" accept="image/png, image/jpeg, image/svg+xml" class="hidden">
+                
+                <div id="default-content" class="text-center">
+                    <svg class="w-12 h-12 text-indigo-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                    <p class="text-sm text-gray-500">Subir Archivo (png, jpg, jpeg, svg...)</p>
+                    <p class="text-xs text-gray-400 mt-1">O arrastra y suelta aquí</p>
+                </div>
+
+                <div id="image-preview" class="hidden absolute inset-0 bg-cover bg-center rounded-lg opacity-80"></div>
+            </div>
+            
+            <button id="upload-btn" class="mt-4 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg shadow-md transition duration-200">
+                Subir Imagen
+            </button>
+        </section>
+
+        <section class="w-full lg:col-span-2">
+            
+            <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 mb-8">
+                <button id="get-palette-btn" class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg shadow-md transition duration-200 disabled:opacity-50" disabled>
+                    Obtener Paleta de colores
+                </button>
+                <button id="generate-txt-btn" class="px-6 py-2 bg-gray-300 hover:bg-gray-400 text-gray-800 font-medium rounded-lg shadow-md transition duration-200 disabled:opacity-50" disabled>
+                    Generar .txt
+                </button>
+            </div>
+
+            <div class="mb-8 p-4 bg-white rounded-lg shadow-md">
+                <div class="flex flex-wrap gap-4">
+                    <label class="inline-flex items-center">
+                        <input type="checkbox" name="scheme" value="complementary" class="form-checkbox h-5 w-5 text-indigo-600 rounded">
+                        <span class="ml-2 text-gray-700">Complemento</span>
+                    </label>
+                    <label class="inline-flex items-center">
+                        <input type="checkbox" name="scheme" value="secondary" class="form-checkbox h-5 w-5 text-indigo-600 rounded">
+                        <span class="ml-2 text-gray-700">Secundarios</span>
+                    </label>
+
+                    <label class="inline-flex items-center">
+                        <input type="checkbox" name="scheme" value="triadic" class="form-checkbox h-5 w-5 text-indigo-600 rounded">
+                        <span class="ml-2 text-gray-700">Triadic</span>
+                    </label>
+
+                    <label class="inline-flex items-center">
+                        <input type="checkbox" name="scheme" value="inverted" class="form-checkbox h-5 w-5 text-indigo-600 rounded">
+                        <span class="ml-2 text-gray-700">Invertidos</span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="results-container">
+                <h3 class="text-xl font-medium mb-3">Paleta de colores obtenida</h3>
+                <div id="main-palette" class="grid grid-cols-4 gap-4 mb-8 min-h-[5rem] border p-4 rounded-lg bg-white">
+                    <div class="col-span-4 text-center text-gray-500 pt-3">Sube una imagen para empezar.</div>
+                </div>
+
+                <h3 class="text-xl font-medium mb-3 hidden" id="complementary-title">Complemento</h3>
+                <div id="complementary-palette" class="grid grid-cols-4 gap-4 mb-8 min-h-[5rem] p-4 rounded-lg bg-white hidden">
+                </div>
+
+                <h3 class="text-xl font-medium mb-3 hidden" id="secondary-title">Secundarios</h3>
+                <div id="secondary-palette" class="grid grid-cols-4 gap-4 mb-8 min-h-[5rem] p-4 rounded-lg bg-white hidden">
+                </div>
+
+                <h3 class="text-xl font-medium mb-3 hidden" id="triadic-title">Triadic</h3>
+                <div id="triadic-palette" class="grid grid-cols-4 gap-4 mb-8 min-h-[5rem] p-4 rounded-lg bg-white hidden">
+                </div>
+
+                <h3 class="text-xl font-medium mb-3 hidden" id="inverted-title">Invertidos</h3>
+                <div id="inverted-palette" class="grid grid-cols-4 gap-4 mb-8 min-h-[5rem] p-4 rounded-lg bg-white hidden">
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="mt-12 pt-4 border-t text-sm text-white text-center bg-indigo-700">
+        <p>Palette Master v1.0.0 &copy; 2025</p>
+        <p>Carlos Solis</p>
+        <p class="text-xs mt-1 pb-4">Licencia del Código: GNU AGPL v3.0</p>
+    </footer>
+
+    <div id="help-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 z-50 hidden flex justify-center items-center p-4">
+        <div class="modal-content bg-white rounded-lg shadow-xl w-full max-w-lg p-6">
+            
+            <div class="flex justify-between items-center border-b pb-3 mb-4">
+                <h2 class="text-2xl font-semibold text-gray-800">¿Cómo Usar Palette Master?</h2>
+                <button id="close-modal-btn" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="text-gray-600 space-y-4">
+                <p>Esta aplicación extrae automáticamente la paleta de colores dominante de cualquier imagen que subas, idealmente un logo o una foto con pocos colores.</p>
+                <h3 class="font-medium text-lg text-gray-700">Pasos:</h3>
+                <ol class="list-decimal list-inside space-y-2 pl-2">
+                    <li>Sube tu Imagen: Haz clic en el área punteada o arrastra un archivo PNG o JPG al área de carga.</li>
+                    <li>Obtén la Paleta: Haz clic en "Obtener Paleta de colores". La aplicación usará algoritmos avanzados para encontrar los colores más representativos de tu imagen.</li>
+                    <li>Selecciona Esquemas (Opcional): Marca las casillas "Complemento", "Secundarios" o "Invertidos" para generar automáticamente esquemas de color armónicos basados en el color dominante.</li>
+                    <li>Exporta: Haz clic en "Generar .txt" para descargar un archivo de texto con todos los códigos de color HEX de las paletas seleccionadas.</li>
+                </ol>
+                <p class="text-sm italic pt-2 border-t mt-4">Tip: Para mejores resultados, sube imágenes con una cantidad limitada de colores (ej. logos).</p>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-[999] p-4 rounded-lg shadow-lg text-sm transition-opacity duration-300 opacity-0 pointer-events-none" role="alert">
+        <p id="toast-message" class="font-medium"></p>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chroma-js/2.4.2/chroma.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/colorthief@2.3.2/dist/color-thief.min.js"></script>
+    <script src="modal.js"></script>
+    <script src="app.js"></script> 
+</body>
+</html>

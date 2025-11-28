@@ -1,0 +1,6 @@
+/* Estas directivas son necesarias para que Tailwind CSS funcione. */
+/* Si no compilas Tailwind, la forma más sencilla es usar el CDN en el HTML */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
